@@ -1,0 +1,170 @@
+@import "tailwindcss";
+
+:root {
+  /* Brand seed via impeccable palette.mjs: oklch(0.695 0.205 43.2) — warm trail-orange */
+  --ink-950: oklch(0.18 0.01 43);
+  --ink-700: oklch(0.32 0.01 43);
+  --ink-500: oklch(0.48 0.008 43);
+
+  --surface: oklch(1 0 0);
+  --surface-raised: oklch(0.97 0.006 43);
+  --border: oklch(0.18 0.01 43 / 0.1);
+
+  --accent-500: oklch(0.58 0.19 43);
+  --accent-600: oklch(0.5 0.19 43);
+  --accent-content: oklch(1 0 0);
+  --accent-wash: oklch(0.58 0.19 43 / 0.08);
+
+  --success: oklch(0.48 0.13 145);
+  --success-wash: oklch(0.48 0.13 145 / 0.08);
+
+  --cat-travel: oklch(0.42 0.15 210);
+  --cat-travel-wash: oklch(0.42 0.15 210 / 0.08);
+  --cat-social: oklch(0.46 0.18 350);
+  --cat-social-wash: oklch(0.46 0.18 350 / 0.08);
+  --cat-creative: oklch(0.42 0.16 300);
+  --cat-creative-wash: oklch(0.42 0.16 300 / 0.08);
+  --cat-adventure: oklch(0.4 0.13 130);
+  --cat-adventure-wash: oklch(0.4 0.13 130 / 0.1);
+  --cat-wellness: oklch(0.4 0.1 175);
+  --cat-wellness-wash: oklch(0.4 0.1 175 / 0.09);
+  --cat-learning: oklch(0.44 0.15 255);
+  --cat-learning-wash: oklch(0.44 0.15 255 / 0.08);
+}
+
+@theme inline {
+  --font-sans: var(--font-geist-sans);
+  --font-mono: var(--font-geist-mono);
+
+  --color-surface: var(--surface);
+  --color-surface-raised: var(--surface-raised);
+  --color-ink: var(--ink-950);
+  --color-ink-soft: var(--ink-700);
+  --color-ink-muted: var(--ink-500);
+  --color-border: var(--border);
+
+  --color-accent: var(--accent-500);
+  --color-accent-strong: var(--accent-600);
+  --color-accent-content: var(--accent-content);
+  --color-accent-wash: var(--accent-wash);
+
+  --color-success: var(--success);
+  --color-success-wash: var(--success-wash);
+
+  --color-cat-travel: var(--cat-travel);
+  --color-cat-travel-wash: var(--cat-travel-wash);
+  --color-cat-social: var(--cat-social);
+  --color-cat-social-wash: var(--cat-social-wash);
+  --color-cat-creative: var(--cat-creative);
+  --color-cat-creative-wash: var(--cat-creative-wash);
+  --color-cat-adventure: var(--cat-adventure);
+  --color-cat-adventure-wash: var(--cat-adventure-wash);
+  --color-cat-wellness: var(--cat-wellness);
+  --color-cat-wellness-wash: var(--cat-wellness-wash);
+  --color-cat-learning: var(--cat-learning);
+  --color-cat-learning-wash: var(--cat-learning-wash);
+
+  --radius-card: 1rem;
+  --radius-control: 0.625rem;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --ink-950: oklch(0.94 0.006 43);
+    --ink-700: oklch(0.82 0.008 43);
+    --ink-500: oklch(0.62 0.01 43);
+
+    --surface: oklch(0.09 0 0);
+    --surface-raised: oklch(0.17 0.012 43);
+    --border: oklch(0.94 0.006 43 / 0.12);
+
+    --accent-500: oklch(0.72 0.17 43);
+    --accent-600: oklch(0.78 0.16 43);
+    --accent-content: oklch(0.14 0 0);
+    --accent-wash: oklch(0.72 0.17 43 / 0.14);
+
+    --success: oklch(0.72 0.13 145);
+    --success-wash: oklch(0.72 0.13 145 / 0.14);
+
+    --cat-travel: oklch(0.72 0.12 210);
+    --cat-travel-wash: oklch(0.72 0.12 210 / 0.14);
+    --cat-social: oklch(0.74 0.15 350);
+    --cat-social-wash: oklch(0.74 0.15 350 / 0.14);
+    --cat-creative: oklch(0.72 0.13 300);
+    --cat-creative-wash: oklch(0.72 0.13 300 / 0.14);
+    --cat-adventure: oklch(0.72 0.12 130);
+    --cat-adventure-wash: oklch(0.72 0.12 130 / 0.16);
+    --cat-wellness: oklch(0.72 0.09 175);
+    --cat-wellness-wash: oklch(0.72 0.09 175 / 0.15);
+    --cat-learning: oklch(0.74 0.13 255);
+    --cat-learning-wash: oklch(0.74 0.13 255 / 0.14);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+body {
+  background: var(--surface);
+  color: var(--ink-950);
+  font-family: var(--font-geist-sans), ui-sans-serif, system-ui, sans-serif;
+}
+
+h1,
+h2,
+h3 {
+  text-wrap: balance;
+}
+
+@keyframes fade-in-scale {
+  from {
+    opacity: 0;
+    transform: scale(0.97);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+@keyframes crossfade-in {
+  from {
+    opacity: 0;
+    transform: translateY(4px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes pulse-once {
+  0% {
+    transform: scale(1);
+  }
+  35% {
+    transform: scale(1.12);
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+
+@keyframes row-in {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
