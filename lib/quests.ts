@@ -1,4 +1,5 @@
-import { Quest } from "./types";
+import { Quest, QuestTier } from "./types";
+import { pickN } from "./seededRandom";
 
 const POINTS: Record<Quest["difficulty"], number> = {
   easy: 10,
@@ -215,4 +216,52 @@ export function getRandomQuest(excludeId?: string): Quest {
   );
   const candidates = pool.length > 0 ? pool : QUESTS.filter((q) => q.isActive);
   return candidates[Math.floor(Math.random() * candidates.length)];
+}
+
+const DAILY_EXCLUSIVE_COUNT = 3;
+export const DAILY_BONUS_MULTIPLIER = 1.5;
+export const WEEKLY_BONUS_MULTIPLIER = 3;
+
+export function getDateKey(date: Date): string {
+  const year = date.getFullYear();
+  const month = String(date.getMonth() + 1).padStart(2, "0");
+  const day = String(date.getDate()).padStart(2, "0");
+  return `${year}-${month}-${day}`;
+}
+
+export function getWeekKey(date: Date): string {
+  const weekMs = 7 * 24 * 60 * 60 * 1000;
+  return String(Math.floor(date.getTime() / weekMs));
+}
+
+export function getDailyExclusiveQuests(date: Date): Quest[] {
+  const activeQuests = QUESTS.filter((q) => q.isActive);
+  return pickN(activeQuests, DAILY_EXCLUSIVE_COUNT, `daily:${getDateKey(date)}`);
+}
+
+export function getWeeklyExclusiveQuest(date: Date): Quest {
+  const activeQuests = QUESTS.filter((q) => q.isActive);
+  const dailyIds = new Set(getDailyExclusiveQuests(date).map((q) => q.id));
+  const candidates = activeQuests.filter((q) => !dailyIds.has(q.id));
+  return pickN(candidates, 1, `weekly:${getWeekKey(date)}`)[0];
+}
+
+export function getRegularPool(date: Date): Quest[] {
+  const exclusiveIds = new Set([
+    ...getDailyExclusiveQuests(date).map((q) => q.id),
+    getWeeklyExclusiveQuest(date).id,
+  ]);
+  return QUESTS.filter((q) => q.isActive && !exclusiveIds.has(q.id));
+}
+
+export function pickRandomQuest(pool: Quest[], excludeId?: string): Quest {
+  const candidates = pool.filter((q) => excludeId === undefined || q.id !== excludeId);
+  const finalPool = candidates.length > 0 ? candidates : pool;
+  return finalPool[Math.floor(Math.random() * finalPool.length)];
+}
+
+export function awardedPointsFor(quest: Quest, tier: QuestTier): number {
+  if (tier === "daily") return Math.round(quest.points * DAILY_BONUS_MULTIPLIER);
+  if (tier === "weekly") return Math.round(quest.points * WEEKLY_BONUS_MULTIPLIER);
+  return quest.points;
 }
