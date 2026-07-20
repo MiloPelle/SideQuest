@@ -40,3 +40,10 @@ export interface Completion {
   tier: QuestTier;
   periodKey: string | null;
 }
+
+export interface Team {
+  id: string;
+  name: string;
+  emoji: string;
+  basePoints: number;
+}
