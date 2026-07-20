@@ -37,4 +37,6 @@ export interface Completion {
   playerId: string;
   completedAt: string;
   pointsAwarded: number;
+  tier: QuestTier;
+  periodKey: string | null;
 }

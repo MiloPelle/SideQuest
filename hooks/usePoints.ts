@@ -1,7 +1,8 @@
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
-import { Completion, Quest } from "@/lib/types";
+import { Completion, Quest, QuestTier } from "@/lib/types";
+import { awardedPointsFor } from "@/lib/quests";
 import {
   loadCompletions,
   saveCompletions,
@@ -34,7 +35,7 @@ export function usePoints() {
   }, []);
 
   const addCompletion = useCallback(
-    (quest: Quest) => {
+    (quest: Quest, tier: QuestTier = "regular", periodKey: string | null = null) => {
       const next: Completion[] = [
         ...completions,
         {
@@ -42,7 +43,9 @@ export function usePoints() {
           questId: quest.id,
           playerId: "you",
           completedAt: new Date().toISOString(),
-          pointsAwarded: quest.points,
+          pointsAwarded: awardedPointsFor(quest, tier),
+          tier,
+          periodKey,
         },
       ];
       saveCompletions(next);
