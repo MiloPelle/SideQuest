@@ -7,7 +7,9 @@ import { usePoints } from "@/hooks/usePoints";
 
 const LINKS = [
   { href: "/", label: "Quest" },
+  { href: "/browse", label: "Browse" },
   { href: "/leaderboard", label: "Leaderboard" },
+  { href: "/teams", label: "Teams" },
 ];
 
 export default function Nav() {
