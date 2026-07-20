@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 import QuestCard from "@/components/QuestCard";
-import { getRandomQuest } from "@/lib/quests";
+import { getRegularPool, pickRandomQuest } from "@/lib/quests";
 import { Quest } from "@/lib/types";
 import { usePoints } from "@/hooks/usePoints";
 
@@ -14,12 +14,12 @@ export default function Home() {
   useEffect(() => {
     // Random must run client-only: picking it during render would mismatch SSR output.
     // eslint-disable-next-line react-hooks/set-state-in-effect
-    setQuest(getRandomQuest());
+    setQuest(pickRandomQuest(getRegularPool(new Date())));
   }, []);
 
   function nextQuest(excludeId?: string) {
     setJustCompleted(false);
-    setQuest(getRandomQuest(excludeId));
+    setQuest(pickRandomQuest(getRegularPool(new Date()), excludeId));
   }
 
   function handleComplete() {

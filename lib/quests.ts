@@ -210,14 +210,6 @@ export const QUESTS: Quest[] = [
   ),
 ];
 
-export function getRandomQuest(excludeId?: string): Quest {
-  const pool = QUESTS.filter(
-    (q) => q.isActive && (excludeId === undefined || q.id !== excludeId)
-  );
-  const candidates = pool.length > 0 ? pool : QUESTS.filter((q) => q.isActive);
-  return candidates[Math.floor(Math.random() * candidates.length)];
-}
-
 const DAILY_EXCLUSIVE_COUNT = 3;
 export const DAILY_BONUS_MULTIPLIER = 1.5;
 export const WEEKLY_BONUS_MULTIPLIER = 3;
