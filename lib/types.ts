@@ -8,6 +8,8 @@ export type QuestCategory =
 
 export type Difficulty = "easy" | "medium" | "hard";
 
+export type QuestTier = "regular" | "daily" | "weekly";
+
 export interface Quest {
   id: string;
   title: string;
