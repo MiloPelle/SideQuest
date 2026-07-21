@@ -3,11 +3,10 @@ import { Player } from "./types";
 
 const YOU_ID = "you";
 
-export function getLeaderboard(yourPoints: number): Player[] {
+export function getLeaderboard(yourPoints: number, yourName: string): Player[] {
   const you: Player = {
     id: YOU_ID,
-    name: "You",
-    avatar: "⭐",
+    name: yourName,
     points: yourPoints,
     isCurrentUser: true,
   };

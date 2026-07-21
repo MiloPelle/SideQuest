@@ -3,10 +3,13 @@
 import LeaderboardList from "@/components/LeaderboardList";
 import { getLeaderboard } from "@/lib/leaderboard";
 import { usePoints } from "@/hooks/usePoints";
+import { useProfile } from "@/hooks/useProfile";
 
 export default function LeaderboardPage() {
   const { totalPoints, loaded } = usePoints();
-  const players = getLeaderboard(totalPoints);
+  const { profile, loaded: profileLoaded } = useProfile();
+  const players = getLeaderboard(totalPoints, profile.name);
+  const allLoaded = loaded && profileLoaded;
 
   return (
     <div className="flex w-full flex-1 flex-col items-center gap-6">
@@ -17,7 +20,7 @@ export default function LeaderboardPage() {
         </p>
       </div>
 
-      {loaded ? (
+      {allLoaded ? (
         <LeaderboardList players={players} />
       ) : (
         <div className="h-64 w-full max-w-md animate-pulse rounded-card border-4 border-border bg-surface-raised" />
