@@ -51,7 +51,7 @@ export default function Home() {
           justCompleted={justCompleted}
         />
       ) : (
-        <div className="h-64 w-full max-w-md animate-pulse rounded-card border border-border bg-surface-raised" />
+        <div className="h-64 w-full max-w-md animate-pulse rounded-card border-4 border-border bg-surface-raised" />
       )}
     </div>
   );
