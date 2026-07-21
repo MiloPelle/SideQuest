@@ -6,7 +6,7 @@ interface TeamLeaderboardListProps {
 
 export default function TeamLeaderboardList({ teams }: TeamLeaderboardListProps) {
   return (
-    <ol className="w-full max-w-md divide-y divide-border overflow-hidden rounded-card border border-border bg-surface-raised">
+    <ol className="w-full max-w-md divide-y-2 divide-border overflow-hidden rounded-card border-4 border-border bg-surface-raised">
       {teams.map((team, index) => (
         <li
           key={team.id}

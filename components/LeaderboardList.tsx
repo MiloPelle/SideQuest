@@ -6,7 +6,7 @@ interface LeaderboardListProps {
 
 export default function LeaderboardList({ players }: LeaderboardListProps) {
   return (
-    <ol className="w-full max-w-md divide-y divide-border overflow-hidden rounded-card border border-border bg-surface-raised">
+    <ol className="w-full max-w-md divide-y-2 divide-border overflow-hidden rounded-card border-4 border-border bg-surface-raised">
       {players.map((player, index) => (
         <li
           key={player.id}
