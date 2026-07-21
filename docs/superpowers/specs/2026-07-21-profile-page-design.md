@@ -2,15 +2,24 @@
 
 ## Context
 
-SideQuest has no dedicated place to see "you" — no editable identity, no history beyond the live points total, and no payoff for playing beyond the number going up. `completions` already records every quest with its category, tier, and timestamp, and `lib/leaderboard.ts` already computes a rank against `MOCK_PLAYERS` using a hardcoded `"You"` / `⭐` identity. This project adds a `/profile` page that turns that existing data into identity, stats, achievements, and a lightweight gamification loop (a customizable pixel character with unlockable outfits), entirely client-side — no backend, no new dependencies, no new colors outside the app's locked cyan/magenta accent system.
+SideQuest has no dedicated place to see "you" — no editable identity, no history beyond the live points total, and no payoff for playing beyond the number going up. `completions` already records every quest with its category, tier, and timestamp, and `lib/leaderboard.ts` already computes a rank against `MOCK_PLAYERS` using a hardcoded `"You"` / `⭐` identity. This project adds a `/profile` page that turns that existing data into identity, stats, achievements, and a lightweight gamification loop — a customizable pixel-art human character (the avatar itself, not an emoji) with a free base look plus unlockable outfits — entirely client-side, no backend, no new dependencies. UI chrome stays within the app's locked cyan/magenta accent system, with one narrow exception: the character's own skin tone and hair color, which need a small dedicated illustration palette (see "Identity & Character").
 
-## Identity
+## Identity & Character
 
-- New `Profile` type: `{ name: string; avatar: string }`. Stored at `sidequest_profile`, following the existing `load*`/`save*` + change-event pattern (`PROFILE_KEY`, `PROFILE_CHANGED_EVENT`) in `lib/storage.ts`. Defaults to `{ name: "You", avatar: "⭐" }` when unset — matching current behavior exactly until edited.
-- New `hooks/useProfile.ts` (same shape as `useTheme`/`useTeam`): `{ profile, updateProfile, loaded }`.
-- `lib/leaderboard.ts`'s `getLeaderboard` takes `(yourPoints, profile)` instead of hardcoding `name: "You", avatar: "⭐"` — the one existing read path that needs updating. `app/leaderboard/page.tsx` passes `useProfile()`'s value through.
+The avatar is not an emoji — it's a small customizable human character. Identity and character customization are one system, not two.
+
+- New `Profile` type: `{ name: string }`. Stored at `sidequest_profile`, following the existing `load*`/`save*` + change-event pattern (`PROFILE_KEY`, `PROFILE_CHANGED_EVENT`) in `lib/storage.ts`. Defaults to `{ name: "You" }` when unset — matching current behavior exactly until edited. No avatar field lives here; appearance is a separate concern (below).
+- New `CharacterAppearance` type: `{ skinTone: string; hairColor: string }` — the character's base look, freely selectable from a small fixed swatch set (~4–5 skin tones, ~4–5 hair colors) from the very start. Not gated by achievements or the shop — this is the character's fundamental look, not a reward. New `lib/characterAppearance.ts` exports `SKIN_TONES` and `HAIR_COLORS` as code constants. Stored at `sidequest_character_appearance`, same load/save/event pattern.
+  - **Explicit exception to "no new colors":** the app's existing rule (reuse only `accent`/`exclusive`/`cat-*` tokens) governs *semantic UI color* — badges, borders, chrome. Skin tone and hair color are illustration colors for a human figure, a different category entirely (cyan or magenta skin would look wrong). This is the one place the project introduces a small dedicated palette outside the token system. Hat/outfit/accessory items are unaffected and keep using existing tokens exactly as speced below.
+- New `hooks/useProfile.ts` (same shape as `useTheme`/`useTeam`): `{ profile, updateProfile, loaded }` — name only. Base appearance + owned/equipped items are managed together by `hooks/useCharacter.ts` (see Character customization).
+- Two rendering components, split by context:
+  - `components/CharacterPreview.tsx` — full blocky body (head/torso/legs) using `skinTone`/`hairColor` plus equipped hat/outfit/accessory. **Profile page only.**
+  - `components/CharacterFaceIcon.tsx` (new) — compact head-only render: skin tone + hair + equipped hat if any (outfit/accessory don't apply to a head-only icon). Used everywhere the old emoji avatar appeared (leaderboard row, etc.) — small contexts get the simplified icon, not a shrunk full body.
+- `lib/leaderboard.ts`'s `getLeaderboard` takes `(yourPoints, yourName)` instead of hardcoding `name: "You", avatar: "⭐"` — no avatar data passed in at all. Mock/NPC players (`lib/players.ts`) keep their existing plain emoji `avatar` field unchanged; they're not customizable characters, only the real player is. `components/LeaderboardList.tsx` (currently renders `player.avatar` as raw text at line 25) swaps to conditionally render `<CharacterFaceIcon />` when `player.isCurrentUser`, plain emoji text otherwise. `lib/types.ts`'s `Player.avatar` becomes NPC-only. `app/leaderboard/page.tsx` passes `useProfile()`'s name through.
+- **Teams unaffected**: fake teammates (`TeamMember`) keep their existing plain-emoji field — only the real player's identity becomes the character system, not NPCs.
+- **Second hardcoded-identity spot to fix**: `lib/chat.ts`'s `getChatFeed` hardcodes `author: "You"` for real messages — once `Profile.name` is editable, this should read the real name too (small addition, easy to miss since it wasn't part of the original leaderboard-only identity fix).
 - New `/profile` route, 5th link in `Nav.tsx`'s `LINKS` array.
-- Profile page top section: editable name (text input) + avatar (emoji input), Save button in the existing pixel-button chrome.
+- Profile page top section ("Identity & Character"): name input, skin-tone swatch picker, hair-color swatch picker, live full `CharacterPreview`, Save button in the existing pixel-button chrome.
 
 ## Stats block
 
@@ -67,6 +76,8 @@ export interface Achievement {
 
 ## Character customization
 
+Unlockable layer on top of the always-available base appearance from "Identity & Character" above: hat, outfit, and accessory slots, earned via achievements or bought in the shop.
+
 - New `lib/types.ts` additions:
   ```ts
   export type CharacterSlot = "hat" | "outfit" | "accessory";
@@ -94,32 +105,35 @@ export interface Achievement {
 - New storage: `sidequest_owned_items` (`OwnedItem[]`), `sidequest_equipped_items` (`EquippedItems`, defaults to all-`null`).
 - **Auto-grant:** part of the same achievement-diff pass — for each newly-earned achievement with `grantsItemId`, add an `OwnedItem` (`source: "achievement"`) if not already owned.
 - **Currency:** `totalPoints` is never decremented — it stays a pure sum of `completions`, so rank/team totals are unaffected by spending. **Spendable balance** = `totalPoints - Σ cost of owned items where source === "shop"`. New `lib/wallet.ts`: `getSpendableBalance(totalPoints, ownedItems)`.
-- **Character rendering:** `components/CharacterPreview.tsx`, a blocky SVG figure (head/body/legs as rects, matching the zero-radius retro chrome) with the equipped hat/outfit/accessory layered on top based on `EquippedItems` + `CHARACTER_ITEMS` lookup.
+- **Character rendering:** layered on top of `CharacterPreview.tsx`'s base body (see "Identity & Character") — equipped hat/outfit/accessory render based on `EquippedItems` + `CHARACTER_ITEMS` lookup. No separate rendering component; this is the same `CharacterPreview` with more layers.
 - **Customize panel:** for each slot, show owned items (from `sidequest_owned_items`) as selectable swatches; selecting one updates `sidequest_equipped_items`.
 - **Shop panel:** show not-yet-owned `unlockSource: "shop"` items with their cost, disabled if spendable balance is insufficient; purchasing adds an `OwnedItem` (`source: "shop"`).
-- New `hooks/useCharacter.ts`: wraps owned/equipped state + purchase/equip actions, following the existing hook conventions.
+- New `hooks/useCharacter.ts`: wraps base appearance (`CharacterAppearance`) + owned/equipped items + purchase/equip/appearance-update actions, following the existing hook conventions. One hook for the whole "how the character looks" concern.
 
 ## Placement
 
-Single scrolling `/profile` page (no tabs, matching Browse/Teams' existing page style), top to bottom: identity editor → stats block (rank/team/level) → radar chart → achievements + heatmap → character preview + customize panel → shop panel.
+Single scrolling `/profile` page (no tabs, matching Browse/Teams' existing page style), top to bottom: identity & character (name, base appearance, live preview) → stats block (rank/team/level) → radar chart → achievements + heatmap → customize panel → shop panel.
 
 ## Files touched
 
-- `lib/types.ts` — `Profile`, `Achievement`, `AchievementTier`, `CharacterItem`, `OwnedItem`, `EquippedItems`.
-- `lib/storage.ts` — profile, seen-achievements, owned-items, equipped-items load/save + events.
-- `lib/leaderboard.ts` — `getLeaderboard` takes a `profile` param instead of hardcoding identity.
-- New `lib/leveling.ts`, `lib/categoryStats.ts`, `lib/achievements.ts`, `lib/heatmap.ts`, `lib/characterItems.ts`, `lib/wallet.ts`.
-- New `hooks/useProfile.ts`, `hooks/useCharacter.ts`.
+- `lib/types.ts` — `Profile` (`{ name }` only), `CharacterAppearance`, `Achievement`, `AchievementTier`, `CharacterItem`, `OwnedItem`, `EquippedItems`; `Player.avatar` becomes NPC-only.
+- `lib/storage.ts` — profile, character-appearance, seen-achievements, owned-items, equipped-items load/save + events.
+- `lib/leaderboard.ts` — `getLeaderboard(yourPoints, yourName)`, no avatar param.
+- `lib/chat.ts` — `getChatFeed`'s hardcoded `author: "You"` reads the real profile name instead.
+- `components/LeaderboardList.tsx:25` — swap raw `player.avatar` text for `<CharacterFaceIcon />` when `player.isCurrentUser`.
+- New `lib/leveling.ts`, `lib/categoryStats.ts`, `lib/achievements.ts`, `lib/heatmap.ts`, `lib/characterItems.ts`, `lib/characterAppearance.ts` (`SKIN_TONES`, `HAIR_COLORS`), `lib/wallet.ts`.
+- New `hooks/useProfile.ts` (name only), `hooks/useCharacter.ts` (appearance + owned/equipped items).
 - New `app/profile/page.tsx`.
-- `components/Nav.tsx` — add Profile link.
-- New components: identity editor, stats panel, `RadarChart.tsx`, achievement badge/list, heatmap grid, `CharacterPreview.tsx`, customize panel, shop panel. Exact boundaries decided during planning.
+- `components/Nav.tsx` — add Profile link; swap any avatar display for `CharacterFaceIcon`.
+- New components: identity & character editor (name + swatch pickers), stats panel, `RadarChart.tsx`, achievement badge/list, heatmap grid, `CharacterPreview.tsx` (full, profile-only), `CharacterFaceIcon.tsx` (compact, everywhere else), customize panel, shop panel. Exact boundaries decided during planning.
 
 ## Verification
 
 1. `npx tsc --noEmit` and `npm run lint` clean.
-2. Edit name/avatar, confirm it updates the leaderboard's "You" row after reload.
-3. Confirm rank, distance-to-next-rank, level/progress bar, and radar chart all reflect real completion data (spot-check against manually computed values).
-4. Complete quests until at least one tier-3 achievement and one "first" are earned; confirm the unlock animation plays once, the achievement stays marked earned after reload, and the linked character item appears owned and equippable.
-5. Purchase a shop item, confirm spendable balance decreases but total points / leaderboard rank / team total are unaffected.
-6. Equip items across all 3 slots, confirm `CharacterPreview` reflects the equipped state and persists after reload.
-7. Visual: confirm no colors outside the existing token set were introduced; tier weight is visually legible (1 vs 2 vs 3) without new colors; firsts are visually distinct via magenta.
+2. Edit name, confirm it updates the leaderboard's "You" row and team chat's message author after reload.
+3. Change skin tone/hair color, confirm `CharacterPreview` updates immediately and `CharacterFaceIcon` reflects the same base look wherever it appears (leaderboard row) after reload.
+4. Confirm rank, distance-to-next-rank, level/progress bar, and radar chart all reflect real completion data (spot-check against manually computed values).
+5. Complete quests until at least one tier-3 achievement and one "first" are earned; confirm the unlock animation plays once, the achievement stays marked earned after reload, and the linked character item appears owned and equippable.
+6. Purchase a shop item, confirm spendable balance decreases but total points / leaderboard rank / team total are unaffected.
+7. Equip items across all 3 slots, confirm `CharacterPreview` reflects the equipped state and persists after reload.
+8. Visual: confirm no colors outside the existing token set were introduced anywhere except the skin-tone/hair-color swatches; tier weight is visually legible (1 vs 2 vs 3) without new colors; firsts are visually distinct via magenta.
