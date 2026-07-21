@@ -5,9 +5,11 @@ import {
   getDailyExclusiveQuests,
   getDateKey,
   getRegularPool,
+  getTeamExclusiveQuest,
   getWeekKey,
   getWeeklyExclusiveQuest,
   pickRandomQuest,
+  TEAM_BONUS_MULTIPLIER,
 } from "./quests";
 
 describe("getDateKey", () => {
@@ -97,5 +99,33 @@ describe("awardedPointsFor", () => {
 
   it("applies the 3x weekly bonus", () => {
     expect(awardedPointsFor(easyQuest, "weekly")).toBe(30);
+  });
+});
+
+describe("getTeamExclusiveQuest", () => {
+  it("picks adventure-1 for team-otters on 2026-07-20", () => {
+    const date = new Date(2026, 6, 20);
+    expect(getTeamExclusiveQuest("team-otters", date).id).toBe("adventure-1");
+  });
+
+  it("picks a different quest for a different team on the same day", () => {
+    const date = new Date(2026, 6, 20);
+    expect(getTeamExclusiveQuest("team-foxes", date).id).toBe("learning-4");
+  });
+
+  it("never matches that day's daily or weekly exclusives", () => {
+    const date = new Date(2026, 6, 20);
+    const dailyIds = getDailyExclusiveQuests(date).map((q) => q.id);
+    const weeklyId = getWeeklyExclusiveQuest(date).id;
+    const teamQuestId = getTeamExclusiveQuest("team-otters", date).id;
+    expect(dailyIds).not.toContain(teamQuestId);
+    expect(teamQuestId).not.toBe(weeklyId);
+  });
+});
+
+describe("awardedPointsFor team tier", () => {
+  it("applies the 2x team bonus, rounded", () => {
+    const easyQuest = QUESTS.find((q) => q.id === "travel-1")!;
+    expect(awardedPointsFor(easyQuest, "team")).toBe(20);
   });
 });

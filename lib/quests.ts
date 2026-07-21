@@ -213,6 +213,7 @@ export const QUESTS: Quest[] = [
 const DAILY_EXCLUSIVE_COUNT = 3;
 export const DAILY_BONUS_MULTIPLIER = 1.5;
 export const WEEKLY_BONUS_MULTIPLIER = 3;
+export const TEAM_BONUS_MULTIPLIER = 2;
 
 export function getDateKey(date: Date): string {
   const year = date.getFullYear();
@@ -246,6 +247,11 @@ export function getRegularPool(date: Date): Quest[] {
   return QUESTS.filter((q) => q.isActive && !exclusiveIds.has(q.id));
 }
 
+export function getTeamExclusiveQuest(teamId: string, date: Date): Quest {
+  const pool = getRegularPool(date);
+  return pickN(pool, 1, `team:${teamId}:${getDateKey(date)}`)[0];
+}
+
 export function pickRandomQuest(pool: Quest[], excludeId?: string): Quest {
   const candidates = pool.filter((q) => excludeId === undefined || q.id !== excludeId);
   const finalPool = candidates.length > 0 ? candidates : pool;
@@ -255,5 +261,6 @@ export function pickRandomQuest(pool: Quest[], excludeId?: string): Quest {
 export function awardedPointsFor(quest: Quest, tier: QuestTier): number {
   if (tier === "daily") return Math.round(quest.points * DAILY_BONUS_MULTIPLIER);
   if (tier === "weekly") return Math.round(quest.points * WEEKLY_BONUS_MULTIPLIER);
+  if (tier === "team") return Math.round(quest.points * TEAM_BONUS_MULTIPLIER);
   return quest.points;
 }
