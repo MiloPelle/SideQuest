@@ -8,7 +8,7 @@ export type QuestCategory =
 
 export type Difficulty = "easy" | "medium" | "hard";
 
-export type QuestTier = "regular" | "daily" | "weekly";
+export type QuestTier = "regular" | "daily" | "weekly" | "team";
 
 export interface Quest {
   id: string;
@@ -41,9 +41,27 @@ export interface Completion {
   periodKey: string | null;
 }
 
+export interface TeamMember {
+  id: string;
+  name: string;
+  emoji: string;
+  initialPoints: number;
+  pointsPerHour: number;
+  joinedAt: string;
+}
+
 export interface Team {
   id: string;
   name: string;
   emoji: string;
   basePoints: number;
+  isCustom: boolean;
+  members: TeamMember[];
+}
+
+export interface ChatMessage {
+  id: string;
+  teamId: string;
+  text: string;
+  sentAt: string;
 }
