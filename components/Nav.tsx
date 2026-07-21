@@ -11,6 +11,7 @@ const LINKS = [
   { href: "/browse", label: "Browse" },
   { href: "/leaderboard", label: "Leaderboard" },
   { href: "/teams", label: "Teams" },
+  { href: "/profile", label: "Profile" },
 ];
 
 export default function Nav() {
