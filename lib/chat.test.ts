@@ -46,11 +46,11 @@ describe("getChatFeed", () => {
     const messages: ChatMessage[] = [
       { id: "chat-1", teamId: "team-otters", text: "hi team", sentAt: "2026-07-20T12:00:00.000Z" },
     ];
-    const feed = getChatFeed(messages, [MEMBER], NOW);
+    const feed = getChatFeed(messages, [MEMBER], NOW, "Alex");
     expect(feed).toHaveLength(6); // 1 real + 5 synthetic
     expect(feed.find((e) => e.id === "chat-1")).toEqual({
       id: "chat-1",
-      author: "You",
+      author: "Alex",
       text: "hi team",
       sentAt: "2026-07-20T12:00:00.000Z",
       kind: "message",
@@ -63,6 +63,6 @@ describe("getChatFeed", () => {
     const messages: ChatMessage[] = [
       { id: "chat-1", teamId: "team-otters", text: "hi team", sentAt: "2026-07-20T12:00:00.000Z" },
     ];
-    expect(getChatFeed(messages, [], NOW)).toHaveLength(1);
+    expect(getChatFeed(messages, [], NOW, "Alex")).toHaveLength(1);
   });
 });

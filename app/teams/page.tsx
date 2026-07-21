@@ -6,6 +6,7 @@ import { usePoints } from "@/hooks/usePoints";
 import { useCustomTeams } from "@/hooks/useCustomTeams";
 import { useTeamMembers } from "@/hooks/useTeamMembers";
 import { useChat } from "@/hooks/useChat";
+import { useProfile } from "@/hooks/useProfile";
 import { getTeamLeaderboard } from "@/lib/teamLeaderboard";
 import { getAllTeams, DEFAULT_TEAM_ID } from "@/lib/teams";
 import { getTeamExclusiveQuest, awardedPointsFor, getDateKey } from "@/lib/quests";
@@ -23,9 +24,10 @@ export default function TeamsPage() {
   const { customTeams, createTeam, deleteTeam, loaded: customTeamsLoaded } = useCustomTeams();
   const { memberMap, addMember, loaded: membersLoaded } = useTeamMembers();
   const { messages, sendMessage, loaded: chatLoaded } = useChat(teamId);
+  const { profile, loaded: profileLoaded } = useProfile();
   const [justCompletedTeamQuest, setJustCompletedTeamQuest] = useState(false);
 
-  const loaded = teamLoaded && pointsLoaded && customTeamsLoaded && membersLoaded && chatLoaded;
+  const loaded = teamLoaded && pointsLoaded && customTeamsLoaded && membersLoaded && chatLoaded && profileLoaded;
   const now = new Date();
 
   const allTeams = useMemo(
@@ -40,7 +42,7 @@ export default function TeamsPage() {
   const dateKey = getDateKey(now);
   const teamPeriodKey = `${teamId}:${dateKey}`;
   const teamQuestLocked = isCompletedInPeriod(completions, teamQuest.id, "team", teamPeriodKey);
-  const chatFeed = loaded ? getChatFeed(messages, members, now) : [];
+  const chatFeed = loaded ? getChatFeed(messages, members, now, profile.name) : [];
 
   function handleCreateTeam(name: string, emoji: string) {
     const id = createTeam(name, emoji);

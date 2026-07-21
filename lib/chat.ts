@@ -45,11 +45,12 @@ export function getSyntheticActivity(member: TeamMember, now: Date): ChatFeedEnt
 export function getChatFeed(
   messages: ChatMessage[],
   members: TeamMember[],
-  now: Date
+  now: Date,
+  yourName: string
 ): ChatFeedEntry[] {
   const real: ChatFeedEntry[] = messages.map((m) => ({
     id: m.id,
-    author: "You",
+    author: yourName,
     text: m.text,
     sentAt: m.sentAt,
     kind: "message",
