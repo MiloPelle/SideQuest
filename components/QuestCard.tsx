@@ -12,11 +12,13 @@ const CATEGORY_STYLE: Record<Quest["category"], { emoji: string; classes: string
 const TIER_LABEL: Partial<Record<QuestTier, string>> = {
   daily: "Today",
   weekly: "This Week",
+  team: "Team",
 };
 
 const LOCKED_LABEL: Partial<Record<QuestTier, string>> = {
   daily: "Completed today",
   weekly: "Completed this week",
+  team: "Completed today for the team",
 };
 
 interface QuestCardProps {
