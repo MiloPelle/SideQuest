@@ -10,7 +10,7 @@ export default function TeamsPage() {
   const { teamId, selectTeam, loaded: teamLoaded } = useTeam();
   const { totalPoints, loaded: pointsLoaded } = usePoints();
   const loaded = teamLoaded && pointsLoaded;
-  const standings = loaded ? getTeamLeaderboard(teamId, totalPoints) : [];
+  const standings = loaded ? getTeamLeaderboard(TEAMS, teamId, totalPoints, new Date()) : [];
 
   return (
     <div className="flex w-full flex-1 flex-col items-center gap-6">
