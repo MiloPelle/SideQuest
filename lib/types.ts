@@ -26,7 +26,7 @@ export interface Quest {
 export interface Player {
   id: string;
   name: string;
-  avatar: string;
+  avatar?: string;
   points: number;
   isCurrentUser: boolean;
 }
@@ -64,4 +64,45 @@ export interface ChatMessage {
   teamId: string;
   text: string;
   sentAt: string;
+}
+
+export interface Profile {
+  name: string;
+}
+
+export type CharacterSlot = "hat" | "outfit" | "accessory";
+
+export interface CharacterAppearance {
+  skinTone: string;
+  hairColor: string;
+}
+
+export interface CharacterItem {
+  id: string;
+  slot: CharacterSlot;
+  label: string;
+  cost: number;
+  unlockSource: "achievement" | "shop";
+  color: "accent" | "exclusive" | `cat-${QuestCategory}`;
+}
+
+export interface OwnedItem {
+  itemId: string;
+  source: "achievement" | "shop";
+  unlockedAt: string;
+}
+
+export type EquippedItems = Record<CharacterSlot, string | null>;
+
+export type AchievementTier = 1 | 2 | 3;
+
+export type AchievementTrack = "points" | "completions" | "category" | "streak" | "first";
+
+export interface Achievement {
+  id: string;
+  track: AchievementTrack;
+  tier?: AchievementTier;
+  label: string;
+  description: string;
+  grantsItemId?: string;
 }
