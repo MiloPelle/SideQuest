@@ -1,4 +1,13 @@
-import { ChatMessage, Completion, Team, TeamMember } from "./types";
+import {
+  ChatMessage,
+  Completion,
+  Team,
+  TeamMember,
+  Profile,
+  CharacterAppearance,
+  OwnedItem,
+  EquippedItems,
+} from "./types";
 
 const COMPLETIONS_KEY = "sidequest_completions";
 const COMPLETIONS_CHANGED_EVENT = "sidequest:completions-changed";
@@ -113,6 +122,115 @@ export function saveChatMessages(chatMap: Record<string, ChatMessage[]>): void {
   window.dispatchEvent(new Event(CHAT_CHANGED_EVENT));
 }
 
+const PROFILE_KEY = "sidequest_profile";
+const PROFILE_CHANGED_EVENT = "sidequest:profile-changed";
+
+export function loadProfile(): Profile {
+  if (typeof window === "undefined") return { name: "You" };
+  try {
+    const raw = window.localStorage.getItem(PROFILE_KEY);
+    if (!raw) return { name: "You" };
+    const parsed = JSON.parse(raw);
+    return parsed && typeof parsed.name === "string" ? parsed : { name: "You" };
+  } catch {
+    return { name: "You" };
+  }
+}
+
+export function saveProfile(profile: Profile): void {
+  if (typeof window === "undefined") return;
+  window.localStorage.setItem(PROFILE_KEY, JSON.stringify(profile));
+  window.dispatchEvent(new Event(PROFILE_CHANGED_EVENT));
+}
+
+const CHARACTER_APPEARANCE_KEY = "sidequest_character_appearance";
+const CHARACTER_APPEARANCE_CHANGED_EVENT = "sidequest:character-appearance-changed";
+const DEFAULT_APPEARANCE_FALLBACK: CharacterAppearance = { skinTone: "#e0ac69", hairColor: "#2c222b" };
+
+export function loadCharacterAppearance(): CharacterAppearance {
+  if (typeof window === "undefined") return DEFAULT_APPEARANCE_FALLBACK;
+  try {
+    const raw = window.localStorage.getItem(CHARACTER_APPEARANCE_KEY);
+    if (!raw) return DEFAULT_APPEARANCE_FALLBACK;
+    const parsed = JSON.parse(raw);
+    return parsed && typeof parsed.skinTone === "string" && typeof parsed.hairColor === "string"
+      ? parsed
+      : DEFAULT_APPEARANCE_FALLBACK;
+  } catch {
+    return DEFAULT_APPEARANCE_FALLBACK;
+  }
+}
+
+export function saveCharacterAppearance(appearance: CharacterAppearance): void {
+  if (typeof window === "undefined") return;
+  window.localStorage.setItem(CHARACTER_APPEARANCE_KEY, JSON.stringify(appearance));
+  window.dispatchEvent(new Event(CHARACTER_APPEARANCE_CHANGED_EVENT));
+}
+
+const SEEN_ACHIEVEMENTS_KEY = "sidequest_seen_achievements";
+const SEEN_ACHIEVEMENTS_CHANGED_EVENT = "sidequest:seen-achievements-changed";
+
+export function loadSeenAchievements(): string[] {
+  if (typeof window === "undefined") return [];
+  try {
+    const raw = window.localStorage.getItem(SEEN_ACHIEVEMENTS_KEY);
+    if (!raw) return [];
+    const parsed = JSON.parse(raw);
+    return Array.isArray(parsed) ? parsed : [];
+  } catch {
+    return [];
+  }
+}
+
+export function saveSeenAchievements(ids: string[]): void {
+  if (typeof window === "undefined") return;
+  window.localStorage.setItem(SEEN_ACHIEVEMENTS_KEY, JSON.stringify(ids));
+  window.dispatchEvent(new Event(SEEN_ACHIEVEMENTS_CHANGED_EVENT));
+}
+
+const OWNED_ITEMS_KEY = "sidequest_owned_items";
+const OWNED_ITEMS_CHANGED_EVENT = "sidequest:owned-items-changed";
+
+export function loadOwnedItems(): OwnedItem[] {
+  if (typeof window === "undefined") return [];
+  try {
+    const raw = window.localStorage.getItem(OWNED_ITEMS_KEY);
+    if (!raw) return [];
+    const parsed = JSON.parse(raw);
+    return Array.isArray(parsed) ? parsed : [];
+  } catch {
+    return [];
+  }
+}
+
+export function saveOwnedItems(items: OwnedItem[]): void {
+  if (typeof window === "undefined") return;
+  window.localStorage.setItem(OWNED_ITEMS_KEY, JSON.stringify(items));
+  window.dispatchEvent(new Event(OWNED_ITEMS_CHANGED_EVENT));
+}
+
+const EQUIPPED_ITEMS_KEY = "sidequest_equipped_items";
+const EQUIPPED_ITEMS_CHANGED_EVENT = "sidequest:equipped-items-changed";
+const EMPTY_EQUIPPED_ITEMS: EquippedItems = { hat: null, outfit: null, accessory: null };
+
+export function loadEquippedItems(): EquippedItems {
+  if (typeof window === "undefined") return EMPTY_EQUIPPED_ITEMS;
+  try {
+    const raw = window.localStorage.getItem(EQUIPPED_ITEMS_KEY);
+    if (!raw) return EMPTY_EQUIPPED_ITEMS;
+    const parsed = JSON.parse(raw);
+    return parsed && typeof parsed === "object" ? parsed : EMPTY_EQUIPPED_ITEMS;
+  } catch {
+    return EMPTY_EQUIPPED_ITEMS;
+  }
+}
+
+export function saveEquippedItems(items: EquippedItems): void {
+  if (typeof window === "undefined") return;
+  window.localStorage.setItem(EQUIPPED_ITEMS_KEY, JSON.stringify(items));
+  window.dispatchEvent(new Event(EQUIPPED_ITEMS_CHANGED_EVENT));
+}
+
 export {
   COMPLETIONS_KEY,
   COMPLETIONS_CHANGED_EVENT,
@@ -126,4 +244,14 @@ export {
   TEAM_MEMBERS_CHANGED_EVENT,
   CHAT_KEY,
   CHAT_CHANGED_EVENT,
+  PROFILE_KEY,
+  PROFILE_CHANGED_EVENT,
+  CHARACTER_APPEARANCE_KEY,
+  CHARACTER_APPEARANCE_CHANGED_EVENT,
+  SEEN_ACHIEVEMENTS_KEY,
+  SEEN_ACHIEVEMENTS_CHANGED_EVENT,
+  OWNED_ITEMS_KEY,
+  OWNED_ITEMS_CHANGED_EVENT,
+  EQUIPPED_ITEMS_KEY,
+  EQUIPPED_ITEMS_CHANGED_EVENT,
 };
