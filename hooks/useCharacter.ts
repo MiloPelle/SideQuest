@@ -82,7 +82,8 @@ export function useCharacter() {
   const grantItems = useCallback((itemIds: string[]) => {
     setOwnedItems((prev) => {
       const have = new Set(prev.map((o) => o.itemId));
-      const additions: OwnedItem[] = itemIds
+      const uniqueIds = [...new Set(itemIds)];
+      const additions: OwnedItem[] = uniqueIds
         .filter((id) => !have.has(id))
         .map((itemId) => ({ itemId, source: "achievement", unlockedAt: new Date().toISOString() }));
       if (additions.length === 0) return prev;
