@@ -55,7 +55,7 @@ export default function Nav() {
             aria-label={theme === "dark" ? "Switch to light mode" : "Switch to dark mode"}
             className="border-2 border-border px-2 py-1 text-xs text-ink transition-colors duration-150 hover:bg-accent-wash focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 focus-visible:ring-offset-surface"
           >
-            {theme === "dark" ? "☀" : "🌙"}
+            {theme === "dark" ? "☀️" : "🌙"}
           </button>
           <span
             key={pulseKey}
