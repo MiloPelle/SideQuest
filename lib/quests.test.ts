@@ -126,6 +126,7 @@ describe("getTeamExclusiveQuest", () => {
 describe("awardedPointsFor team tier", () => {
   it("applies the 2x team bonus, rounded", () => {
     const easyQuest = QUESTS.find((q) => q.id === "travel-1")!;
+    expect(TEAM_BONUS_MULTIPLIER).toBe(2);
     expect(awardedPointsFor(easyQuest, "team")).toBe(20);
   });
 });

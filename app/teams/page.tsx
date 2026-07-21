@@ -36,7 +36,7 @@ export default function TeamsPage() {
   const currentTeam = allTeams.find((t) => t.id === teamId);
   const members = memberMap[teamId] ?? [];
 
-  const teamQuest = useMemo(() => getTeamExclusiveQuest(teamId, now), [teamId]);
+  const teamQuest = getTeamExclusiveQuest(teamId, now);
   const dateKey = getDateKey(now);
   const teamQuestLocked = isCompletedInPeriod(completions, teamQuest.id, "team", dateKey);
   const chatFeed = loaded ? getChatFeed(messages, members, now) : [];

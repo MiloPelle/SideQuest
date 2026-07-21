@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import { ChatMessage } from "@/lib/types";
 import {
   loadChatMessages,
@@ -32,7 +32,7 @@ export function useChat(teamId: string) {
     };
   }, []);
 
-  const messages = chatMap[teamId] ?? [];
+  const messages = useMemo(() => chatMap[teamId] ?? [], [chatMap, teamId]);
 
   const sendMessage = useCallback(
     (text: string) => {
