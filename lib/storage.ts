@@ -34,4 +34,27 @@ export function saveTeamId(teamId: string): void {
   window.dispatchEvent(new Event(TEAM_CHANGED_EVENT));
 }
 
-export { COMPLETIONS_KEY, COMPLETIONS_CHANGED_EVENT, TEAM_KEY, TEAM_CHANGED_EVENT };
+const THEME_KEY = "sidequest_theme";
+const THEME_CHANGED_EVENT = "sidequest:theme-changed";
+
+export type Theme = "dark" | "light";
+
+export function loadTheme(): Theme {
+  if (typeof window === "undefined") return "dark";
+  return window.localStorage.getItem(THEME_KEY) === "light" ? "light" : "dark";
+}
+
+export function saveTheme(theme: Theme): void {
+  if (typeof window === "undefined") return;
+  window.localStorage.setItem(THEME_KEY, theme);
+  window.dispatchEvent(new Event(THEME_CHANGED_EVENT));
+}
+
+export {
+  COMPLETIONS_KEY,
+  COMPLETIONS_CHANGED_EVENT,
+  TEAM_KEY,
+  TEAM_CHANGED_EVENT,
+  THEME_KEY,
+  THEME_CHANGED_EVENT,
+};
