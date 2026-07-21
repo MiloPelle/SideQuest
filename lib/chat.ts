@@ -6,6 +6,7 @@ export interface ChatFeedEntry {
   author: string;
   text: string;
   sentAt: string;
+  kind: "message" | "activity";
 }
 
 const ACTIVITY_VERBS = [
@@ -35,6 +36,7 @@ export function getSyntheticActivity(member: TeamMember, now: Date): ChatFeedEnt
       author: member.name,
       text: `${member.name} ${ACTIVITY_VERBS[verbIndex]} (+${points} pts)`,
       sentAt: new Date(joinedMs + offsetRatio * elapsedMs).toISOString(),
+      kind: "activity",
     });
   }
   return entries;
@@ -50,6 +52,7 @@ export function getChatFeed(
     author: "You",
     text: m.text,
     sentAt: m.sentAt,
+    kind: "message",
   }));
   const synthetic = members.flatMap((member) => getSyntheticActivity(member, now));
   return [...real, ...synthetic].sort(

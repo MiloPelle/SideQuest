@@ -24,7 +24,9 @@ export default function TeamChat({ feed, onSend }: TeamChatProps) {
       <ul className="mt-3 flex max-h-64 flex-col gap-2 overflow-y-auto">
         {feed.map((entry) => (
           <li key={entry.id} className="text-sm text-ink">
-            <span className="font-semibold text-accent">{entry.author}: </span>
+            {entry.kind === "message" ? (
+              <span className="font-semibold text-accent">{entry.author}: </span>
+            ) : null}
             {entry.text}
           </li>
         ))}

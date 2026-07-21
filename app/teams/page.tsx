@@ -38,7 +38,8 @@ export default function TeamsPage() {
 
   const teamQuest = getTeamExclusiveQuest(teamId, now);
   const dateKey = getDateKey(now);
-  const teamQuestLocked = isCompletedInPeriod(completions, teamQuest.id, "team", dateKey);
+  const teamPeriodKey = `${teamId}:${dateKey}`;
+  const teamQuestLocked = isCompletedInPeriod(completions, teamQuest.id, "team", teamPeriodKey);
   const chatFeed = loaded ? getChatFeed(messages, members, now) : [];
 
   function handleCreateTeam(name: string, emoji: string) {
@@ -54,7 +55,7 @@ export default function TeamsPage() {
   }
 
   function handleCompleteTeamQuest() {
-    addCompletion(teamQuest, "team", dateKey);
+    addCompletion(teamQuest, "team", teamPeriodKey);
     setJustCompletedTeamQuest(true);
     setTimeout(() => setJustCompletedTeamQuest(false), 1600);
   }

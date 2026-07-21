@@ -25,6 +25,7 @@ describe("getSyntheticActivity", () => {
       author: "Jamie",
       text: "Jamie knocked out a quest (+13 pts)",
       sentAt: "2026-07-21T07:30:01.113Z",
+      kind: "activity",
     });
   });
 
@@ -52,6 +53,7 @@ describe("getChatFeed", () => {
       author: "You",
       text: "hi team",
       sentAt: "2026-07-20T12:00:00.000Z",
+      kind: "message",
     });
     const sortedTimes = feed.map((e) => new Date(e.sentAt).getTime());
     expect(sortedTimes).toEqual([...sortedTimes].sort((a, b) => a - b));
