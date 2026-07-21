@@ -29,3 +29,8 @@ export function pickN<T>(items: T[], n: number, seed: string): T[] {
   }
   return result;
 }
+
+export function seededFloat(seed: string, min: number, max: number): number {
+  const random = mulberry32(hashStringToInt(seed));
+  return min + random() * (max - min);
+}

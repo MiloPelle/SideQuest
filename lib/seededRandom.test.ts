@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { pickN } from "./seededRandom";
+import { pickN, seededFloat } from "./seededRandom";
 
 describe("pickN", () => {
   it("returns the requested number of items", () => {
@@ -32,5 +32,29 @@ describe("pickN", () => {
     const items = ["a", "b"];
     const result = pickN(items, 5, "seed-3");
     expect(result).toHaveLength(2);
+  });
+});
+
+describe("seededFloat", () => {
+  it("returns a value within [min, max) for a given seed", () => {
+    const value = seededFloat("seed-a", 10, 20);
+    expect(value).toBeGreaterThanOrEqual(10);
+    expect(value).toBeLessThan(20);
+  });
+
+  it("is deterministic for the same seed", () => {
+    const first = seededFloat("seed-a", 10, 20);
+    const second = seededFloat("seed-a", 10, 20);
+    expect(second).toBe(first);
+  });
+
+  it("differs across different seeds", () => {
+    const a = seededFloat("seed-a", 10, 20);
+    const b = seededFloat("seed-b", 10, 20);
+    expect(a).not.toBe(b);
+  });
+
+  it("matches the known value for seed-a scaled to [10, 20)", () => {
+    expect(seededFloat("seed-a", 10, 20)).toBeCloseTo(14.480190398171544, 10);
   });
 });
