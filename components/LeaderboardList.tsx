@@ -1,10 +1,13 @@
-import { Player } from "@/lib/types";
+import { Player, CharacterAppearance } from "@/lib/types";
+import CharacterFaceIcon from "./CharacterFaceIcon";
 
 interface LeaderboardListProps {
   players: Player[];
+  yourAppearance: CharacterAppearance;
+  yourHatItemId: string | null;
 }
 
-export default function LeaderboardList({ players }: LeaderboardListProps) {
+export default function LeaderboardList({ players, yourAppearance, yourHatItemId }: LeaderboardListProps) {
   return (
     <ol className="w-full max-w-md divide-y-2 divide-border overflow-hidden rounded-card border-4 border-border bg-surface-raised">
       {players.map((player, index) => (
@@ -22,7 +25,11 @@ export default function LeaderboardList({ players }: LeaderboardListProps) {
           >
             {index + 1}
           </span>
-          <span className="text-xl">{player.avatar}</span>
+          {player.isCurrentUser ? (
+            <CharacterFaceIcon appearance={yourAppearance} hatItemId={yourHatItemId} />
+          ) : (
+            <span className="text-xl">{player.avatar}</span>
+          )}
           <span className="flex-1 text-sm font-semibold text-ink">{player.name}</span>
           <span className="font-mono text-sm font-bold tabular-nums text-accent">
             {player.points} pts
