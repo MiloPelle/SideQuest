@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { usePoints } from "@/hooks/usePoints";
+import { useTheme } from "@/hooks/useTheme";
 
 const LINKS = [
   { href: "/", label: "Quest" },
@@ -15,6 +16,7 @@ const LINKS = [
 export default function Nav() {
   const pathname = usePathname();
   const { totalPoints, loaded } = usePoints();
+  const { theme, toggleTheme, loaded: themeLoaded } = useTheme();
   const [pulseKey, setPulseKey] = useState(0);
   const prevPoints = useRef(totalPoints);
 
@@ -26,19 +28,19 @@ export default function Nav() {
   }, [totalPoints, loaded]);
 
   return (
-    <header className="border-b border-border">
-      <div className="mx-auto flex max-w-2xl items-center justify-between px-4 py-3">
-        <span className="text-lg font-bold tracking-tight text-ink">SideQuest</span>
-        <nav className="flex items-center gap-4">
+    <header className="border-b-4 border-border bg-surface">
+      <div className="mx-auto flex max-w-2xl flex-wrap items-center justify-between gap-3 px-4 py-3">
+        <span className="font-pixel text-[11px] tracking-wide text-ink">SideQuest</span>
+        <nav className="flex flex-wrap items-center gap-4">
           {LINKS.map((link) => {
             const active = pathname === link.href;
             return (
               <Link
                 key={link.href}
                 href={link.href}
-                className={`rounded-control px-1 py-0.5 text-sm font-semibold transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 focus-visible:ring-offset-surface ${
+                className={`px-1 py-0.5 text-sm font-semibold transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 focus-visible:ring-offset-surface ${
                   active
-                    ? "text-accent underline decoration-2 underline-offset-4"
+                    ? "border-b-2 border-accent text-accent"
                     : "text-ink-muted hover:text-ink"
                 }`}
               >
@@ -46,10 +48,19 @@ export default function Nav() {
               </Link>
             );
           })}
+          <button
+            type="button"
+            onClick={toggleTheme}
+            disabled={!themeLoaded}
+            aria-label={theme === "dark" ? "Switch to light mode" : "Switch to dark mode"}
+            className="border-2 border-border px-2 py-1 text-xs text-ink transition-colors duration-150 hover:bg-accent-wash focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 focus-visible:ring-offset-surface"
+          >
+            {theme === "dark" ? "☀" : "🌙"}
+          </button>
           <span
             key={pulseKey}
-            className={`rounded-full bg-accent-wash px-3 py-1 font-mono text-sm font-semibold tabular-nums text-accent ${
-              pulseKey > 0 ? "animate-[pulse-once_320ms_cubic-bezier(0.16,1,0.3,1)_both]" : ""
+            className={`whitespace-nowrap border-2 border-accent bg-accent-wash px-3 py-1.5 font-pixel text-[11px] tabular-nums text-accent ${
+              pulseKey > 0 ? "animate-[glow-pulse-accent_450ms_ease-out_both]" : ""
             }`}
           >
             {loaded ? totalPoints : 0} pts
