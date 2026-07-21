@@ -1,0 +1,125 @@
+# Profile Page — Design
+
+## Context
+
+SideQuest has no dedicated place to see "you" — no editable identity, no history beyond the live points total, and no payoff for playing beyond the number going up. `completions` already records every quest with its category, tier, and timestamp, and `lib/leaderboard.ts` already computes a rank against `MOCK_PLAYERS` using a hardcoded `"You"` / `⭐` identity. This project adds a `/profile` page that turns that existing data into identity, stats, achievements, and a lightweight gamification loop (a customizable pixel character with unlockable outfits), entirely client-side — no backend, no new dependencies, no new colors outside the app's locked cyan/magenta accent system.
+
+## Identity
+
+- New `Profile` type: `{ name: string; avatar: string }`. Stored at `sidequest_profile`, following the existing `load*`/`save*` + change-event pattern (`PROFILE_KEY`, `PROFILE_CHANGED_EVENT`) in `lib/storage.ts`. Defaults to `{ name: "You", avatar: "⭐" }` when unset — matching current behavior exactly until edited.
+- New `hooks/useProfile.ts` (same shape as `useTheme`/`useTeam`): `{ profile, updateProfile, loaded }`.
+- `lib/leaderboard.ts`'s `getLeaderboard` takes `(yourPoints, profile)` instead of hardcoding `name: "You", avatar: "⭐"` — the one existing read path that needs updating. `app/leaderboard/page.tsx` passes `useProfile()`'s value through.
+- New `/profile` route, 5th link in `Nav.tsx`'s `LINKS` array.
+- Profile page top section: editable name (text input) + avatar (emoji input), Save button in the existing pixel-button chrome.
+
+## Stats block
+
+- **Rank**: reuse `getLeaderboard(totalPoints, profile)`, find your index. Show rank (`#N of M`) and a **distance-to-next-rank** line: points gap to whoever's directly above you (`players[yourIndex - 1].points - yourPoints`); if rank 1, show a "you're #1" state instead.
+- **Team**: current team's name/emoji via `useTeam` + `getAllTeams()` (from the Teams project), linking to `/teams`. If the Teams project hasn't shipped yet when this is implemented, this becomes a simple `useTeam` + `TEAMS` lookup instead — noted as a soft dependency, not a hard blocker.
+- **Level**: `level = Math.floor(totalPoints / 100) + 1`. Title ladder by level bracket:
+  | Levels | Title |
+  |---|---|
+  | 1–4 | Novice Wanderer |
+  | 5–9 | Restless Explorer |
+  | 10–14 | Seasoned Adventurer |
+  | 15–19 | Quest Veteran |
+  | 20–24 | Legendary Wanderer |
+  | 25+ | Quest Master |
+
+  Progress bar shows `totalPoints % 100` toward the next level. New `lib/leveling.ts`: `getLevel(totalPoints)`, `LEVEL_TITLES`.
+
+## Radar chart
+
+- Custom SVG, no charting library. 6 axes, one per `QuestCategory`. Axis value = sum of `pointsAwarded` for completions in that category (`completions.filter(c => quest-for(c).category === cat).reduce(sum, pointsAwarded)` — needs a `questId → category` lookup, built once from `QUESTS`).
+- Scale: `max(highestAxisValue, 50)` as the outer ring, so a fresh profile with near-zero values doesn't render as a degenerate point.
+- New `lib/categoryStats.ts`: `getCategoryPoints(completions): Record<QuestCategory, number>`. New `components/RadarChart.tsx` (pure SVG, takes the record + scale).
+
+## Achievement catalog
+
+All pure functions over `completions` — no new gameplay state except the "seen" set below. New `lib/achievements.ts`:
+
+```ts
+export type AchievementTier = 1 | 2 | 3; // weight tiers, not colors
+
+export interface Achievement {
+  id: string;
+  track: "points" | "completions" | "category" | "streak" | "first";
+  tier?: AchievementTier;     // absent for "first" achievements, which render in magenta instead of a weight tier
+  label: string;
+  description: string;
+  grantsItemId?: string;      // top-tier / firsts link to lib/characterItems.ts
+}
+```
+
+- **Point milestones**: totalPoints ≥ 100 / 500 / 1500 → tiers 1/2/3.
+- **Completion-count milestones**: completions.length ≥ 10 / 50 / 150 → tiers 1/2/3.
+- **Category mastery**: per category, completions in that category ≥ 3 / 8 / 15 → tiers 1/2/3 (6 categories × 3 tiers).
+- **Streaks**: longest consecutive-day streak (computed from `completedAt` dates, deduped by day) ≥ 3 / 7 / 30 → tiers 1/2/3.
+- **Firsts**: first completion with `tier === "daily"`, first with `tier === "weekly"`, first with `tier === "team"` (once the Teams project's quest tier exists — until then this achievement just can't be earned yet, no special-casing needed since it's a pure check against completion data that doesn't exist yet).
+
+`computeEarnedAchievements(completions): Achievement[]` returns every achievement whose condition currently holds.
+
+**Rendering (no new colors):** tier 1/2/3 badges render in the existing cyan accent with increasing visual weight — tier 1: plain border; tier 2: border + `accent-wash` fill; tier 3: border + fill + `glow-pulse-accent`. Firsts render in magenta (`exclusive` tokens), consistent with magenta already meaning "exclusive" elsewhere in the app.
+
+**Unlock animation:** new `sidequest_seen_achievements` storage key (`string[]` of achievement ids). On profile load, diff `computeEarnedAchievements` against the seen set — newly-earned ones play `glow-pulse` + `screen-shake` once, then get added to the seen set. This same diff is also what triggers auto-granting character items (see below), so it's computed once and used for both.
+
+**Heatmap:** 12-week GitHub-style grid (7 rows × 12 cols) of completion activity by day, built from `completedAt` dates. New `lib/heatmap.ts`: `getHeatmapWeeks(completions): { date: string; count: number }[][]`. Sits alongside the streak badges.
+
+## Character customization
+
+- New `lib/types.ts` additions:
+  ```ts
+  export type CharacterSlot = "hat" | "outfit" | "accessory";
+
+  export interface CharacterItem {
+    id: string;
+    slot: CharacterSlot;
+    label: string;
+    cost: number;                        // shop price; irrelevant for achievement-granted items
+    unlockSource: "achievement" | "shop";
+    // visual def: shape + token-based color, no new hex values
+    color: "accent" | "exclusive" | `cat-${QuestCategory}`;
+  }
+
+  export interface OwnedItem {
+    itemId: string;
+    source: "achievement" | "shop";
+    unlockedAt: string;
+  }
+
+  export type EquippedItems = Record<CharacterSlot, string | null>;
+  ```
+- New `lib/characterItems.ts`: `CHARACTER_ITEMS` catalog (code constant, same pattern as `QUESTS`/`TEAMS`). Outfit-slot items use the 6 `cat-*` tokens as their color (already contrast-checked, no new palette). Hat/accessory items are simple code-drawn shapes rendered in `accent` or `exclusive`. Exact shape geometry (SVG paths/rects) decided during planning — mechanism, not values, is the spec-level concern.
+- The top tier (tier 3) of each achievement track, plus all 3 "firsts," each set `grantsItemId` pointing at one `CHARACTER_ITEMS` entry (`unlockSource: "achievement"`, `cost` unused). Remaining catalog items are `unlockSource: "shop"` with a cost.
+- New storage: `sidequest_owned_items` (`OwnedItem[]`), `sidequest_equipped_items` (`EquippedItems`, defaults to all-`null`).
+- **Auto-grant:** part of the same achievement-diff pass — for each newly-earned achievement with `grantsItemId`, add an `OwnedItem` (`source: "achievement"`) if not already owned.
+- **Currency:** `totalPoints` is never decremented — it stays a pure sum of `completions`, so rank/team totals are unaffected by spending. **Spendable balance** = `totalPoints - Σ cost of owned items where source === "shop"`. New `lib/wallet.ts`: `getSpendableBalance(totalPoints, ownedItems)`.
+- **Character rendering:** `components/CharacterPreview.tsx`, a blocky SVG figure (head/body/legs as rects, matching the zero-radius retro chrome) with the equipped hat/outfit/accessory layered on top based on `EquippedItems` + `CHARACTER_ITEMS` lookup.
+- **Customize panel:** for each slot, show owned items (from `sidequest_owned_items`) as selectable swatches; selecting one updates `sidequest_equipped_items`.
+- **Shop panel:** show not-yet-owned `unlockSource: "shop"` items with their cost, disabled if spendable balance is insufficient; purchasing adds an `OwnedItem` (`source: "shop"`).
+- New `hooks/useCharacter.ts`: wraps owned/equipped state + purchase/equip actions, following the existing hook conventions.
+
+## Placement
+
+Single scrolling `/profile` page (no tabs, matching Browse/Teams' existing page style), top to bottom: identity editor → stats block (rank/team/level) → radar chart → achievements + heatmap → character preview + customize panel → shop panel.
+
+## Files touched
+
+- `lib/types.ts` — `Profile`, `Achievement`, `AchievementTier`, `CharacterItem`, `OwnedItem`, `EquippedItems`.
+- `lib/storage.ts` — profile, seen-achievements, owned-items, equipped-items load/save + events.
+- `lib/leaderboard.ts` — `getLeaderboard` takes a `profile` param instead of hardcoding identity.
+- New `lib/leveling.ts`, `lib/categoryStats.ts`, `lib/achievements.ts`, `lib/heatmap.ts`, `lib/characterItems.ts`, `lib/wallet.ts`.
+- New `hooks/useProfile.ts`, `hooks/useCharacter.ts`.
+- New `app/profile/page.tsx`.
+- `components/Nav.tsx` — add Profile link.
+- New components: identity editor, stats panel, `RadarChart.tsx`, achievement badge/list, heatmap grid, `CharacterPreview.tsx`, customize panel, shop panel. Exact boundaries decided during planning.
+
+## Verification
+
+1. `npx tsc --noEmit` and `npm run lint` clean.
+2. Edit name/avatar, confirm it updates the leaderboard's "You" row after reload.
+3. Confirm rank, distance-to-next-rank, level/progress bar, and radar chart all reflect real completion data (spot-check against manually computed values).
+4. Complete quests until at least one tier-3 achievement and one "first" are earned; confirm the unlock animation plays once, the achievement stays marked earned after reload, and the linked character item appears owned and equippable.
+5. Purchase a shop item, confirm spendable balance decreases but total points / leaderboard rank / team total are unaffected.
+6. Equip items across all 3 slots, confirm `CharacterPreview` reflects the equipped state and persists after reload.
+7. Visual: confirm no colors outside the existing token set were introduced; tier weight is visually legible (1 vs 2 vs 3) without new colors; firsts are visually distinct via magenta.
