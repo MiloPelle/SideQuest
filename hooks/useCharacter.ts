@@ -79,6 +79,19 @@ export function useCharacter() {
     [ownedItems]
   );
 
+  const grantItems = useCallback((itemIds: string[]) => {
+    setOwnedItems((prev) => {
+      const have = new Set(prev.map((o) => o.itemId));
+      const additions: OwnedItem[] = itemIds
+        .filter((id) => !have.has(id))
+        .map((itemId) => ({ itemId, source: "achievement", unlockedAt: new Date().toISOString() }));
+      if (additions.length === 0) return prev;
+      const next = [...prev, ...additions];
+      saveOwnedItems(next);
+      return next;
+    });
+  }, []);
+
   const purchaseItem = useCallback(
     (itemId: string) => {
       const item = getCharacterItem(itemId);
@@ -103,5 +116,15 @@ export function useCharacter() {
     [equippedItems]
   );
 
-  return { appearance, ownedItems, equippedItems, updateAppearance, grantItem, purchaseItem, equipItem, loaded };
+  return {
+    appearance,
+    ownedItems,
+    equippedItems,
+    updateAppearance,
+    grantItem,
+    grantItems,
+    purchaseItem,
+    equipItem,
+    loaded,
+  };
 }

@@ -50,9 +50,10 @@ export default function ProfilePage() {
 
   useEffect(() => {
     if (!loaded || newlyEarnedIds === "") return;
-    achievements.newlyEarned.forEach((achievement) => {
-      if (achievement.grantsItemId) character.grantItem(achievement.grantsItemId);
-    });
+    const grantIds = achievements.newlyEarned
+      .filter((a) => a.grantsItemId)
+      .map((a) => a.grantsItemId!);
+    if (grantIds.length > 0) character.grantItems(grantIds);
     achievements.markSeen(achievements.newlyEarned.map((a) => a.id));
     // newlyEarnedIds is the stable primitive key for this effect; achievements/character
     // are recreated every render, so including them would refire on every render instead.
